@@ -131,6 +131,19 @@ func TestRAsksForNewVersionsAndShowsWhichProviderFailed(t *testing.T) {
 	}
 }
 
+func TestALateVersionWarningIsShownNextToTheStoppedMessage(t *testing.T) {
+	m, _ := setup(true)
+	m, _ = press(serveCached(m), "enter")
+	m, cmd := deliver(m, refreshedMsg{problems: []string{"Fedora: could not check for new versions"}})
+	m = settle(m, cmd)
+	view := strings.Join(strings.Fields(m.View()), " ")
+	for _, want := range []string{"stopped debian:13", "Fedora: could not check for new versions"} {
+		if !strings.Contains(view, want) {
+			t.Errorf("%q is missing:\n%s", want, view)
+		}
+	}
+}
+
 func TestNoLineIsWiderThanTheWindowAndTheSelectionKeysAndActiveRowStayVisible(t *testing.T) {
 	m, b := setup(true)
 	b.warning = "no checksum is published for this image and the cached copy is used because the server did not answer in time"

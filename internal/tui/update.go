@@ -113,7 +113,7 @@ func (m Model) loaded(msg imagesMsg) Model {
 	}
 	m.images = app.Grouped(m.keepingBusy(msg.catalogue.Images))
 	if len(msg.catalogue.Warnings) > 0 {
-		m.status = strings.Join(msg.catalogue.Warnings, ". ")
+		m.status = alongside(m.status, strings.Join(msg.catalogue.Warnings, ". "))
 	}
 	return m.reselect()
 }
@@ -124,13 +124,25 @@ func (m Model) refreshed(msg refreshedMsg) (Model, tea.Cmd) {
 	if msg.err != nil {
 		problems = append(problems, "the version list was not saved: "+msg.err.Error())
 	}
-	if m.status == checking || (m.status == "" && msg.added > 0) {
+	switch {
+	case len(problems) > 0 && m.status == checking:
+		m.status = strings.Join(problems, ". ")
+	case len(problems) > 0:
+		m.status = alongside(m.status, strings.Join(problems, ". "))
+	case m.status == checking || (m.status == "" && msg.added > 0):
 		m.status = found(msg.added)
 	}
-	if len(problems) > 0 {
-		m.status = strings.Join(problems, ". ")
-	}
 	return m, m.load()
+}
+
+func alongside(status, warning string) string {
+	if status == "" || strings.Contains(warning, status) {
+		return warning
+	}
+	if strings.Contains(status, warning) {
+		return status
+	}
+	return status + ". " + warning
 }
 
 func (m Model) pullProgressed(msg pullProgressMsg) (Model, tea.Cmd) {
