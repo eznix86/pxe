@@ -20,6 +20,7 @@ mise x -- go run ./cmd/pxe
 | `mise run lint` | check format, modules, `go vet`, `go fix` and lint |
 | `mise run fix` | apply what can be fixed by itself |
 | `mise run snapshot` | build the release archives in `dist/` |
+| `mise run site` | build the homepage and the docs in `_site/` |
 
 ## Layout
 
@@ -30,7 +31,8 @@ mise x -- go run ./cmd/pxe
 | `internal/cache` | download, check and keep images |
 | `internal/boot` | the DHCP, TFTP and HTTP servers, and the boot menus |
 | `internal/tui`, `internal/cli` | the terminal interface and the commands |
-| `site` | the homepage |
+| `site` | the homepage, and the page around the docs |
+| `docs` | the guides, for GitHub and the site |
 
 The tests need no internet and no second computer. They boot a simulated one.
 
