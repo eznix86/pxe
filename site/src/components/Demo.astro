@@ -1,0 +1,85 @@
+---
+import Status from "./Status.astro";
+
+const screen = `<span>$ pxe</span>
+<span data-step="1">serving <b>debian:13</b> on 192.0.2.1</span>
+<span data-step="2">└─ <b>00:00:5e:00:53:01  192.0.2.10  UEFI</b></span>
+<span data-step="2">   │</span>
+<span data-step="2">   ├─ <i>✓</i> connected</span>
+<span data-step="3">   ├─ <i>✓</i> boot loader   966 kB</span>
+<span data-step="4">   ├─ <i>✓</i> kernel       8.2 MB</span>
+<span data-step="5" id="installer">   ├─ <i>✓</i> installer   40.7 MB</span>
+<span data-step="5" id="progress">   │</span>
+<span data-step="6">   └─ installer sent, look at the</span>
+<span data-step="6">      machine's screen</span>`;
+---
+
+<pre
+  tabindex="0"
+  aria-label="Example: pxe boots one computer with Debian 13"
+  class="mt-0.5 overflow-x-auto bg-black px-2 py-2.5 text-[clamp(11px,3.2vw,14px)] leading-[1.35] text-face shadow-sunken focus-visible:outline-white [&_b]:text-white [&_i]:text-[#5f5] [&_i]:not-italic"
+  set:html={screen}
+/>
+<div class="flex flex-wrap gap-0.5">
+  <Status>The installer asks before it erases a disk</Status>
+  <button type="button" id="replay" class="button hidden js:block">
+    Run again
+  </button>
+</div>
+
+<script>
+  import { all, find } from "../scripts/page";
+
+  const steps = all("[data-step]");
+  const installer = find("#installer");
+  const progress = find("#progress");
+  const sent = { installer: installer.innerHTML, progress: progress.innerHTML };
+  const stillness = matchMedia("(prefers-reduced-motion: reduce)");
+  let timers: number[] = [];
+  const replay = find("#replay");
+
+  function reveal(step: number) {
+    for (const line of steps)
+      line.classList.toggle("invisible", Number(line.dataset["step"]) > step);
+  }
+
+  function download(percent: number) {
+    const filled = Math.floor((percent * 12) / 100);
+    installer.innerHTML = `   ├─ <i>●</i> installer   <i>${"█".repeat(filled)}</i>${"░".repeat(12 - filled)} ${String(percent).padStart(3)}%`;
+    progress.textContent = `   │    ${((40.7 * percent) / 100).toFixed(1)} of 40.7 MB`;
+  }
+
+  function finish() {
+    for (const timer of timers) clearTimeout(timer);
+    timers = [];
+    installer.innerHTML = sent.installer;
+    progress.innerHTML = sent.progress;
+    reveal(Infinity);
+  }
+
+  function play() {
+    finish();
+    if (stillness.matches) return;
+    reveal(0);
+    let at = 0;
+    const after = (delay: number, act: () => void) => {
+      at += delay;
+      timers.push(window.setTimeout(act, at));
+    };
+    for (const step of [1, 2, 3, 4]) after(700, () => reveal(step));
+    after(700, () => {
+      download(0);
+      reveal(5);
+    });
+    for (let percent = 5; percent <= 100; percent += 5) after(180, () => download(percent));
+    after(500, finish);
+  }
+
+  replay.addEventListener("click", play);
+  stillness.addEventListener("change", () => {
+    replay.hidden = stillness.matches;
+    finish();
+  });
+  replay.hidden = stillness.matches;
+  play();
+</script>

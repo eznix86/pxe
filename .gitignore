@@ -1,6 +1,5 @@
 /pxe
 /dist/
-/_site/
 *.test
 *.out
 .DS_Store

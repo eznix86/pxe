@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from "astro:content";
+import type { InferGetStaticPropsType } from "astro";
+import Contents from "../../components/Contents.astro";
+import Toolbar from "../../components/Toolbar.astro";
+import Window from "../../components/Window.astro";
+import Desktop from "../../layouts/Desktop.astro";
+import { source } from "../../links";
+
+export async function getStaticPaths() {
+  const guides = await getCollection("guides");
+  return guides.map((guide) => ({
+    params: { guide: guide.id === "start" ? undefined : guide.id },
+    props: { guide },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { guide } = Astro.props;
+const { title, description, file } = guide.data;
+const { Content, headings } = await render(guide);
+---
+
+<Desktop
+  title={`${title} - pxe Help`}
+  description={description}
+  tasks={[{ id: "help", title: "pxe Help", icon: "list" }]}
+  wide
+>
+  <Window id="help" title="pxe Help" icon="list">
+    <Toolbar />
+    <div class="grid grid-cols-1 gap-1 has-[#contents[hidden]]:grid-cols-1 sm:h-[calc(100dvh-142px)] sm:min-h-80 sm:grid-cols-[230px_minmax(0,1fr)]">
+      <Contents current={guide.id} headings={headings} />
+      <article
+        tabindex="0"
+        aria-label={title}
+        class="guide scrollbar-98 overflow-auto border-2 border-transparent bg-white px-3 pt-3.5 pb-6 shadow-sunken sm:px-4.5"
+      >
+        <h1>{title}</h1>
+        <Content />
+        <p class="mt-6">
+          <a href={`${source}/blob/main/${file}`}>Read this page on GitHub</a>
+        </p>
+      </article>
+    </div>
+  </Window>
+</Desktop>

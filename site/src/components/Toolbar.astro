@@ -1,0 +1,46 @@
+---
+import { home } from "../links";
+import Icon from "./Icon.astro";
+
+const tool =
+  "min-w-14 justify-items-center px-1.5 pt-0.75 pb-0.5 text-xs text-black no-underline hover:shadow-tool active:shadow-tool-down";
+---
+
+<div role="group" aria-label="Help" class="flex gap-0.5 px-0.5 py-0.75">
+  <button
+    type="button"
+    id="hide"
+    aria-controls="contents"
+    aria-expanded="true"
+    class={`${tool} hidden js:grid`}
+  >
+    <Icon name="hide" class="h-5 w-6.25" />
+    <span>Hide</span>
+  </button>
+  <button type="button" id="back" class={`${tool} hidden js:grid`}>
+    <Icon name="back" class="h-5 w-6.25" />
+    Back
+  </button>
+  <button type="button" id="forward" class={`${tool} hidden js:grid`}>
+    <Icon name="forward" class="h-5 w-6.25" />
+    Forward
+  </button>
+  <a href={home} class={`${tool} grid`}>
+    <Icon name="home" class="h-5 w-6.25" />
+    Home
+  </a>
+</div>
+
+<script>
+  import { find } from "../scripts/page";
+
+  const hide = find("#hide");
+  const contents = find("#contents");
+  hide.addEventListener("click", () => {
+    contents.hidden = !contents.hidden;
+    hide.setAttribute("aria-expanded", String(!contents.hidden));
+    find("#hide span").textContent = contents.hidden ? "Show" : "Hide";
+  });
+  find("#back").addEventListener("click", () => history.back());
+  find("#forward").addEventListener("click", () => history.forward());
+</script>

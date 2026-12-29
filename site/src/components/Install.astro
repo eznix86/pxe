@@ -1,0 +1,40 @@
+---
+const command = "curl -fsSL https://raw.githubusercontent.com/eznix86/pxe/main/install.sh | sh";
+---
+
+<div class="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+  <pre class="min-w-0 flex-1 bg-white px-2 py-1.75 wrap-anywhere whitespace-pre-wrap shadow-sunken"><code id="command">{command}</code></pre>
+  <button type="button" id="copy" class="button hidden min-w-19 js:block">
+    Copy
+  </button>
+</div>
+<p id="copied" role="status" class="sr-only"></p>
+
+<script>
+  import { find } from "../scripts/page";
+
+  const copy = find("#copy");
+  const command = find("#command");
+  const copied = find("#copied");
+  let restore: number | undefined;
+
+  function say(label: string) {
+    copy.textContent = label;
+    copied.textContent = label;
+    clearTimeout(restore);
+    restore = window.setTimeout(() => {
+      copy.textContent = "Copy";
+      copied.textContent = "";
+    }, 2000);
+  }
+
+  copy.addEventListener("click", () => {
+    navigator.clipboard.writeText(command.textContent).then(
+      () => say("Copied"),
+      () => {
+        getSelection()?.selectAllChildren(command);
+        say("Selected");
+      },
+    );
+  });
+</script>

@@ -1,0 +1,60 @@
+---
+import { getCollection } from "astro:content";
+import type { MarkdownHeading } from "astro";
+import { guidePath } from "../guides";
+import { home } from "../links";
+import Icon from "./Icon.astro";
+
+interface Props {
+  current: string;
+  headings: MarkdownHeading[];
+}
+
+const { current, headings } = Astro.props;
+const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
+const entry = "flex items-start gap-1.25 py-px pr-1 text-black no-underline hover:underline";
+---
+
+<div id="contents" class="flex min-h-0 flex-col pt-0.5 pl-0.5">
+  <p
+    id="contents-title"
+    class="relative -mb-0.5 self-start rounded-t-[3px] bg-face px-2.5 pt-0.75 pb-1 shadow-tab"
+  >
+    Contents
+  </p>
+  <div class="min-h-0 flex-1 p-2 shadow-raised">
+    <nav
+      aria-labelledby="contents-title"
+      class="scrollbar-98 h-full overflow-auto border-2 border-transparent bg-white p-1.5 shadow-sunken"
+    >
+      <ul>
+        {guides.map(({ id, data }) => (
+          <li>
+            <a
+              href={`${home}${guidePath(id)}`}
+              aria-current={id === current ? "page" : undefined}
+              class={entry}
+            >
+              <Icon name={id === current ? "open" : "book"} class="mt-0.5 size-4" />
+              {data.title}
+            </a>
+            {id === current && (
+              <ul class="pl-4.5">
+                {headings
+                  .filter(({ depth }) => depth === 2)
+                  .map(({ slug, text }) => (
+                    <li>
+                      <a href={`#${slug}`} class={entry}>
+                        <Icon name="page" class="mt-0.5 size-4" />
+                        {text}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</div>

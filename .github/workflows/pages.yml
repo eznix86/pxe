@@ -8,7 +8,6 @@ on:
       - docs/**
       - README.md
       - mise.toml
-      - scripts/build-site.sh
       - .github/workflows/pages.yml
   pull_request:
     paths: *paths
@@ -28,14 +27,18 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
-          install_args: pandoc
+          install_args: node pnpm
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MISE_NO_HOOKS: "1"
-      - run: scripts/build-site.sh
+      - run: mise run site-check
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+          MISE_NO_HOOKS: "1"
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: _site
+          path: site/dist
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
