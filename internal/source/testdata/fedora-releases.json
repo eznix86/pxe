@@ -1,0 +1,74 @@
+[
+  {
+    "version": "43",
+    "arch": "x86_64",
+    "link": "https://download.fedoraproject.org/pub/fedora/linux/releases/43/Everything/x86_64/iso/Fedora-Everything-netinst-x86_64-43-1.6.iso",
+    "variant": "Everything",
+    "subvariant": "Everything",
+    "sha256": "f4d06a40ce4fb4a84705e1a1f01ca1328f95a2120d422ba5f719af5df62d0099",
+    "size": "1172207616"
+  },
+  {
+    "version": "43",
+    "arch": "x86_64",
+    "link": "https://download.fedoraproject.org/pub/fedora/linux/releases/43/Server/x86_64/images/Fedora-Server-Guest-Generic-43-1.6.x86_64.qcow2",
+    "variant": "Server",
+    "subvariant": "Server_KVM",
+    "sha256": "4c5d805be23eb8a747562554d34cfb774b0b713b852fa21b77693397d7142448",
+    "size": "971702272"
+  },
+  {
+    "version": "44",
+    "arch": "x86_64",
+    "link": "https://download.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/iso/Fedora-Everything-netinst-x86_64-44-1.7.iso",
+    "variant": "Everything",
+    "subvariant": "Everything",
+    "sha256": "bd285201494dd0ba09b54d05ac707de1401668b8512a573edb5922dcf9d7067e",
+    "size": "1217329152"
+  },
+  {
+    "version": "44",
+    "arch": "x86_64",
+    "link": "https://download.fedoraproject.org/pub/fedora/linux/releases/44/Server/x86_64/images/Fedora-Server-Guest-Generic-44-1.7.x86_64.qcow2",
+    "variant": "Server",
+    "subvariant": "Server_KVM",
+    "sha256": "446c01f71e3c6cd3889af66fec927b8d1160b8e0744243d7861c2b8b2ddd3f0e",
+    "size": "952762368"
+  },
+  {
+    "version": "45",
+    "arch": "x86_64",
+    "link": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/iso/Fedora-Everything-netinst-x86_64-45-1.4.iso",
+    "variant": "Everything",
+    "subvariant": "Everything",
+    "sha256": "42abc36792f91575b2f541db19110cc661864819031e57cd5f5c9ec764ebbddf",
+    "size": "1261156352"
+  },
+  {
+    "version": "45",
+    "arch": "x86_64",
+    "link": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Server/x86_64/images/Fedora-Server-Guest-Generic-45-1.4.x86_64.qcow2",
+    "variant": "Server",
+    "subvariant": "Server_KVM",
+    "sha256": "fd174a17aa176e0fc7c235cc63ca85ba0bb716ff2a0987f3fa062d24239ae4e1",
+    "size": "958398464"
+  },
+  {
+    "version": "45 Beta",
+    "arch": "x86_64",
+    "link": "https://download.fedoraproject.org/pub/fedora/linux/releases/test/45_Beta/Everything/x86_64/iso/Fedora-Everything-netinst-x86_64-45-1.4.iso",
+    "variant": "Everything",
+    "subvariant": "Everything",
+    "sha256": "42abc36792f91575b2f541db19110cc661864819031e57cd5f5c9ec764ebbddf",
+    "size": "1261156352"
+  },
+  {
+    "version": "45 Beta",
+    "arch": "x86_64",
+    "link": "https://download.fedoraproject.org/pub/fedora/linux/releases/test/45_Beta/Server/x86_64/images/Fedora-Server-Guest-Generic-45-1.4.x86_64.qcow2",
+    "variant": "Server",
+    "subvariant": "Server_KVM",
+    "sha256": "fd174a17aa176e0fc7c235cc63ca85ba0bb716ff2a0987f3fa062d24239ae4e1",
+    "size": "958398464"
+  }
+]

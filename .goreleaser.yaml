@@ -1,0 +1,60 @@
+version: 2
+
+project_name: pxe
+
+before:
+  hooks:
+    - go mod download
+
+builds:
+  - id: pxe
+    main: ./cmd/pxe
+    binary: pxe
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Tag }}
+
+archives:
+  - id: pxe
+    ids: [pxe]
+    formats: [tar.gz]
+    name_template: "pxe_{{ .Tag }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+  ids: [pxe]
+
+sboms:
+  - id: archive
+    artifacts: archive
+    ids: [pxe]
+
+signs:
+  - id: checksums
+    cmd: cosign
+    artifacts: checksum
+    signature: "${artifact}.sigstore.json"
+    args:
+      - sign-blob
+      - "--bundle=${signature}"
+      - "${artifact}"
+      - "--yes"
+    output: true
+
+changelog:
+  use: github-native
+
+release:
+  prerelease: auto
+  github:
+    owner: eznix86
+    name: pxe

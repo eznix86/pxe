@@ -1,0 +1,28 @@
+{
+  "release_branches": [
+    {
+      "rel_branch": "edge"
+    },
+    {
+      "rel_branch": "v3.25",
+      "eol_date": "2028-11-01"
+    },
+    {
+      "rel_branch": "v3.24",
+      "eol_date": "2028-06-01"
+    },
+    {
+      "rel_branch": "v3.23",
+      "eol_date": "2027-11-01"
+    },
+    {
+      "rel_branch": "v3.22",
+      "eol_date": "2027-05-01"
+    },
+    {
+      "rel_branch": "v3.21",
+      "eol_date": "2026-11-01"
+    }
+  ],
+  "latest_stable": "v3.25"
+}

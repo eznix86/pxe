@@ -1,0 +1,41 @@
+Dist: bionic
+Name: Bionic Beaver
+Version: 18.04.6 LTS
+Date: Thu, 26 April 2018 18:04:00 UTC
+Supported: 1
+
+Dist: jammy
+Name: Jammy Jellyfish
+Version: 22.04.5 LTS
+Date: Thu, 21 April 2022 22:04:00 UTC
+Supported: 1
+
+Dist: noble
+Name: Noble Numbat
+Version: 24.04.5 LTS
+Date: Thu, 25 April 2024 00:24:04 UTC
+Supported: 1
+
+Dist: plucky
+Name: Plucky Puffin
+Version: 25.04
+Date: Thu, 17 April 2025 00:25:04 UTC
+Supported: 0
+
+Dist: questing
+Name: Questing Quokka
+Version: 25.10
+Date: Thu, 09 October 2025 00:25:10 UTC
+Supported: 0
+
+Dist: resolute
+Name: Resolute Raccoon
+Version: 26.04.1 LTS
+Date: Thu, 23 April 2026 00:26:04 UTC
+Supported: 1
+
+Dist: stonking
+Name: Stonking Stingray
+Version: 26.10
+Date: Thu, 15 October 2026 00:26:10 UTC
+Supported: 1

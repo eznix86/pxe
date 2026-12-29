@@ -1,0 +1,39 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gofmt
+        name: gofmt
+        entry: sh -c 'test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }'
+        language: system
+        types: [go]
+        pass_filenames: false
+      - id: go-vet
+        name: go vet
+        entry: scripts/each-goos.sh go vet ./...
+        language: system
+        types: [go]
+        pass_filenames: false
+      - id: go-mod-tidy
+        name: go mod tidy
+        entry: go mod tidy -diff
+        language: system
+        files: '(\.go|go\.mod|go\.sum)$'
+        pass_filenames: false
+      - id: go-fix
+        name: go fix
+        entry: scripts/each-goos.sh go fix -diff ./...
+        language: system
+        types: [go]
+        pass_filenames: false
+      - id: golangci-lint
+        name: golangci-lint
+        entry: scripts/each-goos.sh golangci-lint run ./...
+        language: system
+        types: [go]
+        pass_filenames: false
+      - id: go-test
+        name: go test
+        entry: scripts/go-test-changed.sh
+        language: system
+        types: [go]
+        stages: [pre-push]
