@@ -44,4 +44,4 @@ run = ["pnpm install --frozen-lockfile", "pnpm exec vp run dev"]
 [tasks.site-check]
 description = "Check and build the homepage and the docs"
 dir = "site"
-run = ["pnpm install --frozen-lockfile", "pnpm exec vp check --deny-warnings", "pnpm exec vp run build"]
+run = ["pnpm install --frozen-lockfile", "pnpm exec astro sync", "pnpm exec vp check --deny-warnings", "pnpm exec vp run build"]
