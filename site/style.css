@@ -131,6 +131,26 @@ code, pre { font-family: var(--mono); font-size: 12px; }
 footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; padding: 6px; }
 a { color: var(--navy); }
 
+main.wide { max-width: 940px; }
+.help { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 3px; margin: 2px 0; }
+.contents { padding: 8px; }
+.contents a { display: block; padding: 4px 6px; color: #000; text-decoration: none; }
+.contents a:hover { text-decoration: underline; }
+.contents a[aria-current] { color: #fff; background: var(--navy); }
+.contents a[aria-current]:focus-visible { outline-color: #fff; outline-offset: -2px; }
+
+.guide { padding: 16px 20px 24px; font-size: 14px; }
+.guide h1 { font-size: 24px; }
+.guide h2 { margin-top: 28px; font-size: 16px; }
+.guide > * + * { margin-top: 10px; }
+.guide ul, .guide ol { padding-left: 24px; }
+.guide li + li { margin-top: 4px; }
+.guide code, .guide pre { font-size: 13px; }
+.guide pre { padding: 8px 10px; overflow-x: auto; background: #f0f0f0; border: 1px solid var(--shade); }
+.guide table { width: 100%; border-collapse: collapse; }
+.guide th, .guide td { padding: 5px 8px; text-align: left; vertical-align: top; border: 1px solid var(--shade); overflow-wrap: anywhere; }
+.guide th { background: var(--face); }
+
 .taskbar {
   position: fixed;
   inset: auto 0 0;
@@ -217,6 +237,9 @@ a:focus-visible { outline-offset: 1px; }
   .big { width: 32px; height: 32px; }
   .run { flex-direction: column; align-items: stretch; }
   .run pre { flex: none; }
+  .help { grid-template-columns: minmax(0, 1fr); }
+  .contents { display: flex; flex-wrap: wrap; }
+  .guide { padding: 12px; }
   .tasks button { flex: 0 0 32px; justify-content: center; }
   .tasks span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .clock { padding: 0 6px; }
