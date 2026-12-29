@@ -10,7 +10,7 @@ rm "$out/docs.html"
 
 page() {
   name="$1" address="$2" description="$3"
-  pandoc --from=gfm --to=html5 --wrap=none --syntax-highlighting=none --fail-if-warnings \
+  pandoc --from=gfm --to=html5 --wrap=none --syntax-highlighting=none --fail-if-warnings --toc --toc-depth=2 \
     --template=site/docs.html \
     --variable="$name=true" --variable="source=$source" --variable="address=$address" \
     --variable="description=$description" --metadata="pagetitle=$title" \
@@ -36,4 +36,10 @@ guide develop "Build, test and release pxe."
 
 grep -ohE 'href="[^"#:]+["#]' "$out"/docs/*.html | cut -d'"' -f2 | tr -d '#' | sort -u | while read -r link; do
   [ -e "$out/docs/$link" ] || { echo "a docs page links to a missing file: $link" >&2; exit 1; }
+done
+
+version="$(cat "$out"/*.css "$out"/*.js | cksum | cut -d' ' -f1)"
+for html in "$out"/*.html "$out"/docs/*.html; do
+  sed -E "s/((href|src)=\"[^\":]+\.(css|js))\"/\1?v=$version\"/" "$html" >"$out/versioned"
+  mv "$out/versioned" "$html"
 done
