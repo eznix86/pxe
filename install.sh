@@ -13,14 +13,28 @@ fail() {
   exit 1
 }
 
-download() {
+fetch() {
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$1" -o "$2"
+    if [ "${3:-}" = bar ] && [ -t 2 ]; then
+      curl -fL --progress-bar "$1" -o "$2"
+    else
+      curl -fsSL "$1" -o "$2"
+    fi
   elif command -v wget >/dev/null 2>&1; then
     wget -q "$1" -O "$2"
   else
     fail "curl or wget is needed"
-  fi || fail "the download failed: $1"
+  fi
+}
+
+download() {
+  attempt=1
+  until fetch "$@"; do
+    if [ "$attempt" = 4 ]; then fail "the download failed: $1"; fi
+    say "The download did not work, trying again ($attempt of 3)"
+    sleep "$attempt"
+    attempt=$((attempt + 1))
+  done
 }
 
 find_platform() {
@@ -77,7 +91,7 @@ verify() {
 install_program() {
   say "Downloading pxe $version (${system}_$chip)"
   archive="pxe_${version}_${system}_$chip.tar.gz"
-  download "$DOWNLOADS/$version/$archive" "$work/$archive"
+  download "$DOWNLOADS/$version/$archive" "$work/$archive" bar
   download "$DOWNLOADS/$version/checksums.txt" "$work/checksums.txt"
   verify
   tar -xzf "$work/$archive" -C "$work" pxe

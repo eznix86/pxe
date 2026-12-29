@@ -13,7 +13,23 @@ trap 'exit 130' INT TERM
 
 www="$work/www"
 mkdir -p "$www/download"
-python3 -I -u -m http.server 0 --bind 127.0.0.1 --directory "$www" >"$work/server.log" 2>&1 &
+cat >"$work/server.py" <<'SERVER'
+import functools, http.server, os, sys
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        busy = os.path.join(self.directory, "busy")
+        if os.path.exists(busy):
+            os.remove(busy)
+            self.send_error(504)
+        else:
+            super().do_GET()
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=sys.argv[1]))
+print(f"Serving on port {server.server_port} now", flush=True)
+server.serve_forever()
+SERVER
+python3 -I -u "$work/server.py" "$www" >"$work/server.log" 2>&1 &
 server=$!
 port=
 for _ in 1 2 3 4 5 6 7 8 9 10; do
@@ -104,6 +120,13 @@ for shell in $shells; do
   check output_has "$bin is not on your PATH"
   check output_has "export PATH=\"$bin:\$PATH\""
   check test "$(ls -A "$home")" = .local
+
+  fresh
+  : >"$www/busy"
+  run
+  check test ! -e "$www/busy"
+  check output_has "trying again (1 of 3)"
+  check test "$status" = 0
 
   path="$bin:$PATH"
   run
