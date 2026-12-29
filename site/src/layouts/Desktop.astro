@@ -1,0 +1,41 @@
+---
+import "../styles/global.css";
+import Taskbar, { type Task } from "../components/Taskbar.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  tasks: Task[];
+  wide?: boolean;
+}
+
+const { title, description, tasks, wide = false } = Astro.props;
+const address = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <link rel="canonical" href={address} />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}icon.svg`} type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body class="px-2 pt-2 pb-13 sm:pt-4">
+    <main
+      class:list={["mx-auto grid grid-cols-1 gap-2.5 sm:gap-4", wide ? "max-w-235" : "max-w-165"]}
+    >
+      <slot />
+    </main>
+    <Taskbar tasks={tasks} />
+  </body>
+</html>

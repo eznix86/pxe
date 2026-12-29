@@ -1,0 +1,69 @@
+---
+const drawings = {
+  pc: {
+    size: "16 16",
+    shapes: `<path d="M1 1h14v11H1zM5 13h6v1h2v2H3v-2h2z"/><path fill="#c0c0c0" d="M2 2h12v9H2zM4 14h8v1H4z"/><path fill="#008080" d="M3 3h10v7H3z"/><path fill="#fff" d="M4 4h3v1H4zM4 6h5v1H4z"/>`,
+  },
+  list: {
+    size: "16 16",
+    shapes: `<path d="M2 1h12v14H2z"/><path fill="#fff" d="M3 2h10v12H3z"/><path fill="#000080" d="M4 4h2v2H4zM4 7h2v2H4zM4 10h2v2H4z"/><path d="M7 5h5v1H7zM7 8h5v1H7zM7 11h5v1H7z"/>`,
+  },
+  hide: {
+    size: "20 16",
+    shapes: `<path d="M0 1h20v14H0z"/><path fill="#fff" d="M1 4h6v10H1zM8 4h11v10H8z"/><path fill="#000080" d="M1 2h18v1H1zM6 8v2H3v2L0 9l3-3v2z"/>`,
+  },
+  back: { size: "20 16", shapes: `<path fill="#000080" d="M9 2v4h8v4H9v4L3 8z"/>` },
+  forward: { size: "20 16", shapes: `<path fill="#000080" d="M11 2v4H3v4h8v4l6-6z"/>` },
+  home: {
+    size: "20 16",
+    shapes: `<path d="M10 0l9 8h-3v8H4V8H1z"/><path fill="#ffff80" d="M5 7l5-4 5 4v8H5z"/><path fill="#800000" d="M8 9h4v6H8z"/>`,
+  },
+  prompt: {
+    size: "16 16",
+    shapes: `<path fill="#c0c0c0" d="M0 1h16v14H0z"/><path d="M1 4h14v10H1z"/><path fill="#000080" d="M1 2h14v2H1z"/><path fill="#fff" d="M3 6h1v1h1v1h1v1H5v1H4v1H3v-1h1v-1h1V8H4V7H3zM8 11h4v1H8z"/>`,
+  },
+  run: {
+    size: "16 16",
+    shapes: `<path fill="#c0c0c0" d="M0 0h16v16H0z"/><path d="M7 1h2v7h2v1h-1v1H9v1H7v-1H6V9H5V8h2zM2 11h2v2h8v-2h2v4H2z"/>`,
+  },
+  book: {
+    size: "16 16",
+    shapes: `<path d="M2 2h11v1h1v12H3v-1H2z"/><path fill="#800080" d="M3 3h9v9H3z"/><path fill="#fff" d="M4 13h9v1H4z"/><path fill="#ffff00" d="M5 5h5v2H5z"/>`,
+  },
+  open: {
+    size: "16 16",
+    shapes: `<path d="M0 3h7v1h2V3h7v11H9v1H7v-1H0z"/><path fill="#fff" d="M2 4h5v8H2zM9 4h5v8H9z"/><path fill="#800080" d="M1 4h1v8h5v1H1zM14 4h1v9H9v-1h5z"/><path fill="#808080" d="M3 6h3v1H3zM3 8h3v1H3zM10 6h3v1h-3zM10 8h3v1h-3z"/>`,
+  },
+  page: {
+    size: "16 16",
+    shapes: `<path d="M2 0h9l3 3v13H2z"/><path fill="#fff" d="M3 1h7v3h3v11H3z"/><path fill="#000080" d="M6 5h4v1h1v3h-1v1H9v1H7V9h2V8h1V6H7v2H5V6h1zM7 12h2v2H7z"/>`,
+  },
+  minimize: { size: "10 10", shapes: `<path d="M1 7h6v2H1z"/>` },
+  maximize: {
+    size: "10 10",
+    shapes: `<path fill="#808080" d="M0 0h10v10H0zM1 2v7h8V2z" fill-rule="evenodd"/>`,
+  },
+  close: {
+    size: "10 10",
+    shapes: `<path stroke="#000" stroke-width="1.8" d="M1.5 1.5l7 7M8.5 1.5l-7 7"/>`,
+  },
+} as const;
+
+export type IconName = keyof typeof drawings;
+
+interface Props {
+  name: IconName;
+  class?: string;
+}
+
+const { name, class: classes = "size-4" } = Astro.props;
+const { size, shapes } = drawings[name];
+---
+
+<svg
+  aria-hidden="true"
+  class:list={["shrink-0", classes]}
+  viewBox={`0 0 ${size}`}
+  shape-rendering="crispEdges"
+  set:html={shapes}
+/>

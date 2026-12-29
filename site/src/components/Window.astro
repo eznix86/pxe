@@ -1,0 +1,40 @@
+---
+import Icon, { type IconName } from "./Icon.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  icon: IconName;
+  heading?: boolean;
+}
+
+const { id, title, icon, heading = false } = Astro.props;
+const Title = heading ? "h2" : "p";
+const control = "grid h-4.5 w-5 place-items-center bg-face shadow-raised active:shadow-sunken";
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class="min-w-0 bg-face p-0.75 shadow-raised">
+  <div class="flex items-center gap-1 bg-linear-to-r from-navy to-sky-title py-0.5 pr-0.5 pl-0.75 text-white">
+    <Icon name={icon} />
+    <Title id={`${id}-title`} class="flex-1 font-bold">
+      {title}
+    </Title>
+    <span class="hidden text-black js:flex">
+      <button type="button" class={control} data-hide={id} aria-label={`Minimize ${title}`}>
+        <Icon name="minimize" class="size-2.5" />
+      </button>
+      <button type="button" class={control} disabled aria-label="Maximize">
+        <Icon name="maximize" class="size-2.5 fill-shade" />
+      </button>
+      <button
+        type="button"
+        class={`${control} ml-0.5`}
+        data-hide={id}
+        aria-label={`Close ${title}`}
+      >
+        <Icon name="close" class="size-2.5" />
+      </button>
+    </span>
+  </div>
+  <slot />
+</section>

@@ -1,0 +1,112 @@
+---
+import { docs, home, license, releases, source } from "../links";
+import Icon, { type IconName } from "./Icon.astro";
+
+export interface Task {
+  id: string;
+  title: string;
+  icon: IconName;
+}
+
+interface Props {
+  tasks: Task[];
+}
+
+const { tasks } = Astro.props;
+const menu = [
+  { label: "Homepage", href: home },
+  { label: "Docs", href: docs },
+  { label: "Source", href: source },
+  { label: "Releases", href: releases },
+  { label: "MIT license", href: license },
+];
+---
+
+<div class="fixed inset-x-0 bottom-0 flex h-9 items-center gap-1 bg-face p-0.75 shadow-taskbar">
+  <details id="start" class="group">
+    <summary class="flex h-7 cursor-pointer list-none items-center gap-1 px-2 font-bold shadow-raised group-open:shadow-sunken [&::-webkit-details-marker]:hidden">
+      <Icon name="pc" />
+      Start
+    </summary>
+    <nav
+      aria-label="Start menu"
+      class="absolute bottom-8.5 left-0.5 flex w-50 bg-face p-0.75 shadow-raised before:w-5.25 before:bg-navy"
+    >
+      <ul class="flex-1">
+        {menu.map(({ label, href }) => (
+          <li>
+            <a
+              href={href}
+              class="block px-2.5 py-1.75 text-black no-underline hover:bg-navy hover:text-white focus-visible:bg-navy focus-visible:text-white focus-visible:outline-white"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+  <div role="group" aria-label="Windows" class="hidden min-w-0 flex-1 gap-0.75 js:flex">
+    {tasks.map(({ id, title, icon }) => (
+      <button
+        type="button"
+        data-task={id}
+        aria-pressed="true"
+        title={title}
+        class="flex h-7 min-w-0 basis-8 items-center justify-center gap-1.25 overflow-hidden px-1.75 whitespace-nowrap shadow-raised aria-pressed:bg-soft aria-pressed:font-bold aria-pressed:shadow-sunken sm:basis-32.5 sm:justify-start"
+      >
+        <Icon name={icon} />
+        <span class="max-sm:sr-only">{title}</span>
+      </button>
+    ))}
+  </div>
+  <time
+    id="clock"
+    class="ml-auto hidden h-7 px-1.5 leading-7 shadow-status js:block sm:px-2.5"
+  ></time>
+</div>
+
+<script>
+  import { all, find } from "../scripts/page";
+
+  function show(id: string, shown: boolean) {
+    find(`#${id}`).hidden = !shown;
+    find(`[data-task="${id}"]`).setAttribute("aria-pressed", String(shown));
+  }
+
+  for (const button of all("[data-hide]")) {
+    const id = button.dataset["hide"] ?? "";
+    button.addEventListener("click", () => {
+      show(id, false);
+      find(`[data-task="${id}"]`).focus();
+    });
+  }
+  for (const task of all("[data-task]")) {
+    const id = task.dataset["task"] ?? "";
+    task.addEventListener("click", () => {
+      show(id, true);
+      find(`#${id}`).scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  const start = find("#start");
+  document.addEventListener("click", ({ target }) => {
+    if (target instanceof Node && !start.contains(target)) start.removeAttribute("open");
+  });
+  document.addEventListener("keydown", ({ key }) => {
+    if (key !== "Escape" || !start.hasAttribute("open")) return;
+    start.removeAttribute("open");
+    find("#start summary").focus();
+  });
+
+  const clock = find("#clock");
+  function tick() {
+    clock.textContent = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+  }
+  tick();
+  setInterval(tick, 10_000);
+</script>
