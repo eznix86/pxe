@@ -18,6 +18,10 @@ import (
 )
 
 func Root(a app.App, version string) *cobra.Command {
+	return newRoot(a, version, systemConsole())
+}
+
+func newRoot(a app.App, version string, con console) *cobra.Command {
 	root := &cobra.Command{
 		Use:           "pxe",
 		Short:         "Download installer images and boot computers on the network with them",
@@ -34,7 +38,7 @@ func Root(a app.App, version string) *cobra.Command {
 	}
 	root.SetOut(printable.Writer(os.Stdout))
 	root.SetErr(printable.Writer(os.Stderr))
-	root.AddCommand(search(a), pull(a), list(a), remove(a), serve(a))
+	root.AddCommand(search(a), pull(a), list(a), remove(a), serve(a, con))
 	return root
 }
 
@@ -163,21 +167,22 @@ func pull(a app.App) *cobra.Command {
 	}
 }
 
-func serve(a app.App) *cobra.Command {
-	var answers app.Answers
+func serve(a app.App, con console) *cobra.Command {
+	var request prefillRequest
 	var iface string
 	cmd := &cobra.Command{
 		Use: "serve IMAGE", Short: "Boot computers on the network with an image", Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx, out := cmd.Context(), cmd.OutOrStdout()
-			prefill, err := app.Prefill(answers)
-			if err != nil {
+			request.given = cmd.Flags().Changed
+			if err := request.validate(); err != nil {
 				return err
 			}
 			if err := a.Lookup(ctx, args[0]); err != nil {
 				return err
 			}
-			if err := a.CheckPrefill(args[0], prefill); err != nil {
+			prefill, err := request.prefill(cmd, a, args[0], con)
+			if err != nil {
 				return err
 			}
 			image, err := a.Image(args[0])
@@ -196,11 +201,16 @@ func serve(a app.App) *cobra.Command {
 			for _, note := range image.Notes {
 				warn(out, note)
 			}
+			if prefill.HasPassword() {
+				warn(out, app.PasswordWarning)
+			}
 			return follow(ctx, session.Events(), &printer{prefilled: !prefill.Empty(), image: image}, out)
 		},
 	}
-	f := cmd.Flags()
+	f, answers := cmd.Flags(), &request.answers
 	f.StringVar(&iface, "interface", "", "network interface (default: the default route)")
+	f.BoolVarP(&request.interactive, "interactive", "i", false, "ask the prefill questions before serving")
+	f.BoolVar(&request.password, "password", false, "ask for the password of the user")
 	f.StringVar(&answers.Hostname, "hostname", "", "prefill the host name")
 	f.StringVar(&answers.User, "user", "", "prefill the user name (disables root login)")
 	f.StringVar(&answers.FullName, "full-name", "", "prefill the full name of the user")

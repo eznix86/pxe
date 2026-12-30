@@ -31,23 +31,35 @@ Run `pxe`.
 
 ## Prefill a Debian install
 
-Answer the installer's questions before it starts. Press `e`, or use options:
+Answer the installer's questions before it starts. Let `pxe` ask you:
+
+```sh
+pxe serve debian:13 -i
+```
+
+It asks for the password, then the host name, your user, full name and SSH public key, the locale, the keyboard and the time zone. Press Enter to keep the value in brackets. Type `-` to leave an answer empty.
+
+The host name starts as `linux-machine`. The other values come from this computer. The next time, your last answers are the values in brackets. `pxe` keeps them in its configuration folder, and never saves the password.
+
+You can also press `e` in the terminal interface, or give options. An option skips its question with `-i`:
 
 ```sh
 pxe serve debian:13 \
-  --hostname box \
+  --password \
   --user ann \
   --ssh-key ~/.ssh/id_ed25519.pub
 ```
 
 | Option | What it sets |
 |---|---|
+| `-i`, `--interactive` | asks for each answer before serving |
+| `--password` | asks for the password of your user, twice. It needs `--user` or `-i` |
 | `--hostname` | the name of the computer |
 | `--user`, `--full-name` | your user. It gets `sudo`, and root login is off |
 | `--ssh-key` | your public key. It also installs the SSH server |
 | `--locale`, `--keymap`, `--timezone` | such as `en_US.UTF-8`, `us` and `Europe/Paris` |
 
-The installer still asks for the password and the disk. Other computers on the network can read these answers while you serve, so `pxe` never puts a password in them.
+The installer still asks for the disk, and for the password when you give none. Other computers on the network can read these answers while you serve. `pxe` never puts your password in them, only its SHA-512 hash. They can copy that hash, so use a long, unique password.
 
 ## When a computer does not boot
 

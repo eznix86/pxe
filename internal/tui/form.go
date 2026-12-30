@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"unicode"
@@ -9,21 +10,30 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/eznix86/pxe/internal/app"
+	"github.com/eznix86/pxe/internal/preseed"
 )
+
+type entered struct {
+	app.Answers
+	confirm string
+}
 
 type field struct {
 	label, hint string
-	value       func(*app.Answers) *string
+	hidden      bool
+	value       func(*entered) *string
 }
 
 var fields = []field{
-	{"hostname", "box", func(a *app.Answers) *string { return &a.Hostname }},
-	{"user", "ann", func(a *app.Answers) *string { return &a.User }},
-	{"full name", "Ann Lee", func(a *app.Answers) *string { return &a.FullName }},
-	{"SSH key file", "/path/to/id_ed25519.pub", func(a *app.Answers) *string { return &a.SSHKeyFile }},
-	{"locale", "en_US.UTF-8", func(a *app.Answers) *string { return &a.Locale }},
-	{"keymap", "us", func(a *app.Answers) *string { return &a.Keymap }},
-	{"timezone", "Europe/Paris", func(a *app.Answers) *string { return &a.Timezone }},
+	{label: "hostname", hint: "box", value: func(e *entered) *string { return &e.Hostname }},
+	{label: "user", hint: "ann", value: func(e *entered) *string { return &e.User }},
+	{label: "password", hidden: true, value: func(e *entered) *string { return &e.Password }},
+	{label: "confirm", hidden: true, value: func(e *entered) *string { return &e.confirm }},
+	{label: "full name", hint: "Ann Lee", value: func(e *entered) *string { return &e.FullName }},
+	{label: "SSH key file", hint: "/path/to/id_ed25519.pub", value: func(e *entered) *string { return &e.SSHKeyFile }},
+	{label: "locale", hint: "en_US.UTF-8", value: func(e *entered) *string { return &e.Locale }},
+	{label: "keymap", hint: "us", value: func(e *entered) *string { return &e.Keymap }},
+	{label: "timezone", hint: "Europe/Paris", value: func(e *entered) *string { return &e.Timezone }},
 }
 
 type form struct {
@@ -34,10 +44,15 @@ type form struct {
 
 func newForm(answers app.Answers) form {
 	f := form{}
+	current := entered{Answers: answers, confirm: answers.Password}
 	for i, field := range fields {
 		in := textinput.New()
 		in.Prompt, in.Placeholder, in.Width = "", field.hint, 50
-		in.SetValue(*field.value(&answers))
+		if field.hidden {
+			in.EchoMode = textinput.EchoPassword
+			in.KeyMap.Paste.SetEnabled(false)
+		}
+		in.SetValue(*field.value(&current))
 		if i == 0 {
 			in.Focus()
 		}
@@ -52,32 +67,20 @@ func (m Model) formKey(f form, msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.mode = browsing{}
 		return m, nil
 	case "enter":
-		var answers app.Answers
-		for i, field := range fields {
-			*field.value(&answers) = f.inputs[i].Value()
-		}
-		prefill, err := app.Prefill(answers)
-		if err != nil {
-			f.problem = err.Error()
-			m.mode = f
-			return m, nil
-		}
-		m.answers, m.prefill, m.mode = answers, prefill, browsing{}
-		m.status = "prefill saved"
-		if prefill.Empty() {
-			m.status = "prefill cleared"
-		}
-		if m.server != nil {
-			m.status += ", press enter twice to serve with it"
-		}
-		return m, nil
+		return m.save(f), nil
 	case "tab", "down":
 		return m.focus(f, f.focus+1), nil
 	case "shift+tab", "up":
 		return m.focus(f, f.focus-1), nil
 	}
 	if msg.Type == tea.KeyRunes {
-		if msg.Runes = typeable(msg.Runes); len(msg.Runes) == 0 {
+		if fields[f.focus].hidden {
+			if err := preseed.CheckPassword(string(msg.Runes)); err != nil {
+				f.problem = err.Error()
+				m.mode = f
+				return m, nil
+			}
+		} else if msg.Runes = typeable(msg.Runes); len(msg.Runes) == 0 {
 			return m, nil
 		}
 	}
@@ -85,6 +88,35 @@ func (m Model) formKey(f form, msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	f.inputs[f.focus], cmd = f.inputs[f.focus].Update(msg)
 	m.mode = f
 	return m, cmd
+}
+
+func (m Model) save(f form) Model {
+	var typed entered
+	for i, field := range fields {
+		*field.value(&typed) = f.inputs[i].Value()
+	}
+	var prefill preseed.Prefill
+	err := errors.New("the passwords do not match")
+	if typed.Password == typed.confirm {
+		prefill, err = app.Prefill(typed.Answers)
+	}
+	if err != nil {
+		f.problem = err.Error()
+		m.mode = f
+		return m
+	}
+	m.answers, m.prefill, m.mode = typed.Answers, prefill, browsing{}
+	m.status = "prefill saved"
+	if prefill.Empty() {
+		m.status = "prefill cleared"
+	}
+	if m.server != nil {
+		m.status += ", press enter twice to serve with it"
+	}
+	if prefill.HasPassword() {
+		m.status += ". warning: " + app.PasswordWarning
+	}
+	return m
 }
 
 func (m Model) focus(f form, to int) Model {
@@ -96,7 +128,7 @@ func (m Model) focus(f form, to int) Model {
 }
 
 func (f form) view(width, height int) []string {
-	lines := append(painted(strong, []string{"Prefill"}), painted(dim, wrap("Debian only. Empty fields, disks and passwords are asked.", width))...)
+	lines := append(painted(strong, []string{"Prefill"}), painted(dim, wrap("Debian only. The installer asks for empty fields and for the disk.", width))...)
 	lines = append(lines, "")
 	var focused int
 	for i, field := range fields {
