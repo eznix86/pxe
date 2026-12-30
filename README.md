@@ -5,7 +5,7 @@
 - **Many images:** Debian, Ubuntu Server, Fedora, Rocky Linux, AlmaLinux, Alpine, Arch and openSUSE
 - **One program:** no server to set up, and your router stays as it is
 - **Live view:** see each computer connect and download
-- **Prefill:** set the host name, user and SSH key of a Debian install before it starts
+- **Prefill:** set the host name, user, password and SSH key of a Debian install before it starts
 
 ```text
   pxe                                   serving debian:13 on 192.0.2.1
@@ -46,6 +46,7 @@ pxe search ubuntu       # find an image
 pxe pull debian:13      # download it
 pxe ls                  # see what is downloaded
 pxe serve debian:13     # boot other computers with it
+pxe serve debian:13 -i  # the same, and answer the installer first
 pxe rm debian:13        # delete it
 ```
 

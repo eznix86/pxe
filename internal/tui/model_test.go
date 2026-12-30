@@ -334,3 +334,56 @@ func TestAnAlpineMachineIsSentToItsScreenOnlyAfterTheModloop(t *testing.T) {
 		t.Fatal(m.View())
 	}
 }
+
+func TestPrefillFormHidesThePasswordAndWarnsOnceItIsSaved(t *testing.T) {
+	m, b := setup(true)
+	m, _ = press(m, "e", "tab", "ann", "tab", "s3cret", "tab", "typo", "enter")
+	if !strings.Contains(m.View(), "the passwords do not match") || strings.Contains(m.View(), "s3cret") {
+		t.Fatal(m.View())
+	}
+	m, _ = press(m, "esc", "e", "tab", "ann", "tab", "s3cret", "tab", "s3cret", "enter")
+	view := strings.Join(strings.Fields(m.View()), " ")
+	if !strings.Contains(view, "copy the password hash") || strings.Contains(view, "s3cret") {
+		t.Fatal(m.View())
+	}
+	serveCached(m)
+	if len(b.served) != 1 || !b.served[0].Prefill.HasPassword() {
+		t.Fatalf("served %+v", b.served)
+	}
+}
+
+func TestPrefillFormRefusesAControlCharacterInThePasswordInsteadOfDroppingIt(t *testing.T) {
+	m, _ := setup(true)
+	m, _ = press(m, "e", "tab", "ann", "tab", "ab\x1bc")
+	if !strings.Contains(strings.Join(strings.Fields(m.View()), " "), "must not contain control characters") {
+		t.Fatal(m.View())
+	}
+}
+
+func TestNothingOfThePasswordShowsWhileItIsTypedInThePrefillForm(t *testing.T) {
+	m, _ := setup(true)
+	m, _ = press(m, "e", "tab", "ann", "tab")
+	for _, field := range []string{"password", "confirm"} {
+		for _, r := range "s3c" {
+			m, _ = press(m, string(r))
+			if strings.Contains(m.View(), "s3") {
+				t.Fatalf("%s shows:\n%s", field, m.View())
+			}
+		}
+		m, _ = press(m, "tab")
+	}
+}
+
+func TestCtrlVInAHiddenFieldPastesNothing(t *testing.T) {
+	m, _ := setup(true)
+	m, _ = press(m, "e", "tab", "ann", "tab", "abc")
+	for _, field := range []string{"password", "confirm"} {
+		before := m.mode.(form).inputs[m.mode.(form).focus].Value()
+		next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyCtrlV})
+		m = next.(Model)
+		if f := m.mode.(form); cmd != nil || f.inputs[f.focus].Value() != before {
+			t.Fatalf("%s: command %v", field, cmd != nil)
+		}
+		m, _ = press(m, "tab")
+	}
+}

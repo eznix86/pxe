@@ -1,6 +1,7 @@
 package preseed
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -10,7 +11,7 @@ const key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGx5 me@host"
 
 var full = Options{Hostname: "box", User: "ann", FullName: "Ann Lee", SSHKey: key + "\n", Locale: "en_US.UTF-8", Keymap: "us", Timezone: "Indian/Mauritius"}
 
-func TestPreseedNeverAnswersDiskQuestionsOrPasswords(t *testing.T) {
+func TestPreseedAnswersNoDiskQuestionAndNoPasswordThatWasNotGiven(t *testing.T) {
 	p, err := New(full)
 	if err != nil {
 		t.Fatal(err)
@@ -80,6 +81,9 @@ func TestValuesThatCouldInjectLinesOrArgumentsAreRejected(t *testing.T) {
 		"quote in key":          {User: "a", SSHKey: "ssh-ed25519 AAAA';reboot;'"},
 		"private key":           {User: "a", SSHKey: "-----BEGIN OPENSSH PRIVATE KEY-----"},
 		"key without user name": {SSHKey: key},
+		"password without user": {Password: "s3cret"},
+		"newline in password":   {User: "a", Password: "a\nb"},
+		"escape in password":    {User: "a", Password: "a\x1bb"},
 	}
 	for name, o := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -87,5 +91,47 @@ func TestValuesThatCouldInjectLinesOrArgumentsAreRejected(t *testing.T) {
 				t.Fatal("accepted")
 			}
 		})
+	}
+}
+
+func TestARejectedPasswordIsNotRepeatedInTheError(t *testing.T) {
+	for _, o := range []Options{{Password: "topsecret"}, {User: "ann", Password: "topsecret\n"}} {
+		if _, err := New(o); err == nil || strings.Contains(err.Error(), "topsecret") {
+			t.Errorf("error %v", err)
+		}
+	}
+}
+
+func TestThePasswordIsRenderedOnlyAsASaltedSHA512CryptHash(t *testing.T) {
+	const password = "correct horse battery"
+	render := func() string {
+		p, err := New(Options{User: "ann", Password: password})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(fmt.Sprintf("%+v %#v", p, p), password) || !p.HasPassword() {
+			t.Fatal("the plain password was kept")
+		}
+		out := string(p.Render()) + strings.Join(p.KernelArgs("u"), " ")
+		if strings.Contains(out, password) {
+			t.Fatalf("plain password in:\n%s", out)
+		}
+		_, rest, found := strings.Cut(out, "d-i passwd/user-password-crypted password ")
+		if !found {
+			t.Fatalf("no hash in:\n%s", out)
+		}
+		hash, _, _ := strings.Cut(rest, "\n")
+		return hash
+	}
+	hash := render()
+	fields := strings.Split(hash, "$")
+	if len(fields) != 5 || fields[1] != "6" || fields[2] != "rounds=500000" || len(fields[3]) != 16 {
+		t.Fatalf("hash %q", hash)
+	}
+	if got := sha512Crypt(password, fields[3], 500000); got != hash {
+		t.Fatalf("the specification gives %q, rendered %q", got, hash)
+	}
+	if other := render(); other == hash {
+		t.Fatal("the salt is not random")
 	}
 }

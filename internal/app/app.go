@@ -220,21 +220,42 @@ type Answers struct {
 	SSHKeyFile string
 }
 
-func Prefill(answers Answers) (preseed.Prefill, error) {
-	options := answers.Options
-	if answers.SSHKeyFile != "" {
-		f, err := os.Open(answers.SSHKeyFile)
-		if err != nil {
-			return preseed.Prefill{}, fmt.Errorf("read the SSH public key: %w", err)
-		}
-		defer func() { _ = f.Close() }()
-		raw, err := io.ReadAll(io.LimitReader(f, 16<<10))
-		if err != nil {
-			return preseed.Prefill{}, fmt.Errorf("read the SSH public key: %w", err)
-		}
-		options.SSHKey = string(raw)
+const PasswordWarning = "other computers on the network can copy the password hash while pxe serves: use a long, unique password"
+
+func (answers Answers) ReadKey() (Answers, error) {
+	if answers.SSHKeyFile == "" || answers.SSHKey != "" {
+		return answers, nil
 	}
-	return preseed.New(options)
+	f, err := os.Open(answers.SSHKeyFile)
+	if err != nil {
+		return Answers{}, fmt.Errorf("read the SSH public key: %w", err)
+	}
+	defer func() { _ = f.Close() }()
+	raw, err := io.ReadAll(io.LimitReader(f, 16<<10))
+	if err != nil {
+		return Answers{}, fmt.Errorf("read the SSH public key: %w", err)
+	}
+	if len(raw) == 0 {
+		return Answers{}, fmt.Errorf("read the SSH public key: %s is empty", answers.SSHKeyFile)
+	}
+	answers.SSHKey = string(raw)
+	return answers, nil
+}
+
+func Check(answers Answers) error {
+	read, err := answers.ReadKey()
+	if err != nil {
+		return err
+	}
+	return preseed.Check(read.Options)
+}
+
+func Prefill(answers Answers) (preseed.Prefill, error) {
+	read, err := answers.ReadKey()
+	if err != nil {
+		return preseed.Prefill{}, err
+	}
+	return preseed.New(read.Options)
 }
 
 type ServeOptions struct {
@@ -262,11 +283,19 @@ func (s session) Close() {
 func (s session) Address() netip.Addr { return s.ip }
 
 func (a App) CheckPrefill(ref string, prefill preseed.Prefill) error {
+	if prefill.Empty() {
+		_, err := a.entry(ref)
+		return err
+	}
+	return a.RequirePrefill(ref)
+}
+
+func (a App) RequirePrefill(ref string) error {
 	entry, err := a.entry(ref)
 	if err != nil {
 		return err
 	}
-	if !prefill.Empty() && !entry.Prefill {
+	if !entry.Prefill {
 		return fmt.Errorf("prefill works only with Debian images: remove the prefill answers to serve %s", ref)
 	}
 	return nil
